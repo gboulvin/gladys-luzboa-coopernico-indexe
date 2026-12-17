@@ -3,79 +3,185 @@
   "type": "device",
   "name": "Luzboa / Coopérnico (indexé)",
   "description": {
-    "en": "Offres indexées OMIE portugaises",
-    "fr": "Intégration Luzboa / Coopérnico (indexé) pour Gladys Assistant.",
-    "de": "Luzboa / Coopérnico (indexé)-Integration für Gladys Assistant.",
-    "es": "Integración de Luzboa / Coopérnico (indexé) para Gladys Assistant."
+    "en": "Hourly OMIE spot prices for Portuguese indexed electricity offers",
+    "fr": "Prix OMIE horaires pour les offres d'électricité indexées au Portugal",
+    "de": "Stündliche OMIE-Preise für indexierte Stromtarife in Portugal",
+    "es": "Precios OMIE horarios para ofertas eléctricas indexadas en Portugal"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-luzboa-coopernico-indexe:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-luzboa-coopernico-indexe/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Prices come from the free OMIE day-ahead market (no account, no key). Enter the terms of your own contract so the tariff price matches your bill.",
+        "fr": "Les prix viennent du marché OMIE (gratuit, sans compte ni clé). Saisissez les conditions de votre contrat pour que le prix du tarif corresponde à votre facture.",
+        "de": "Die Preise stammen vom kostenlosen OMIE-Day-Ahead-Markt (ohne Konto, ohne Schlüssel). Geben Sie die Bedingungen Ihres Vertrags ein, damit der Tarifpreis zu Ihrer Rechnung passt.",
+        "es": "Los precios vienen del mercado diario OMIE (gratis, sin cuenta ni clave). Introduzca las condiciones de su contrato para que el precio de la tarifa coincida con su factura."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.omie.es/en",
+          "label": {
+            "en": "OMIE website",
+            "fr": "Site d'OMIE",
+            "de": "OMIE-Website",
+            "es": "Sitio de OMIE"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
+      "key": "margin",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Supplier margin (EUR/kWh)",
+        "fr": "Marge du fournisseur (EUR/kWh)",
+        "de": "Marge des Anbieters (EUR/kWh)",
+        "es": "Margen del comercializador (EUR/kWh)"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "Fixed amount added to each kWh.",
+        "fr": "Montant fixe ajouté à chaque kWh.",
+        "de": "Fester Betrag pro kWh.",
+        "es": "Importe fijo añadido a cada kWh."
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": 0.01,
+      "min": -1,
+      "max": 1,
+      "placeholder": {
+        "en": "e.g. 0.01",
+        "fr": "ex. 0.01",
+        "de": "z. B. 0.01",
+        "es": "p. ej. 0.01"
+      }
     },
     {
-      "key": "longitude",
+      "key": "losses_percent",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Network losses (%)",
+        "fr": "Pertes réseau (%)",
+        "de": "Netzverluste (%)",
+        "es": "Pérdidas de red (%)"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
+      "description": {
+        "en": "Percentage added to the spot price.",
+        "fr": "Pourcentage ajouté au prix spot.",
+        "de": "Prozentsatz auf den Spotpreis.",
+        "es": "Porcentaje añadido al precio spot."
+      },
       "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "default": 0,
+      "min": 0,
+      "max": 50
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "grid_access",
+      "type": "number",
+      "label": {
+        "en": "Grid access (EUR/kWh)",
+        "fr": "Accès au réseau (EUR/kWh)",
+        "de": "Netzzugang (EUR/kWh)",
+        "es": "Acceso a la red (EUR/kWh)"
+      },
+      "description": {
+        "en": "Regulated grid access tariff per kWh.",
+        "fr": "Tarif réglementé d'accès au réseau par kWh.",
+        "de": "Regulierter Netzzugangstarif pro kWh.",
+        "es": "Tarifa regulada de acceso a la red por kWh."
+      },
+      "required": true,
+      "default": 0.05,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "key": "vat_percent",
+      "type": "number",
+      "label": {
+        "en": "VAT (%)",
+        "fr": "TVA (%)",
+        "de": "MwSt. (%)",
+        "es": "IVA (%)"
+      },
+      "description": {
+        "en": "VAT applied to the total.",
+        "fr": "TVA appliquée au total.",
+        "de": "Auf die Summe angewandte MwSt.",
+        "es": "IVA aplicado al total."
+      },
+      "required": true,
+      "default": 23,
+      "min": 0,
+      "max": 50
+    },
+    {
+      "key": "cheap_threshold",
+      "type": "number",
+      "label": {
+        "en": "Cheap price up to (EUR/kWh)",
+        "fr": "Prix bas jusqu'à (EUR/kWh)",
+        "de": "Günstig bis (EUR/kWh)",
+        "es": "Precio bajo hasta (EUR/kWh)"
+      },
+      "description": {
+        "en": "At or below this price the level is \"low\".",
+        "fr": "À ce prix ou en dessous, le niveau est « bas ».",
+        "de": "Bei diesem Preis oder darunter ist das Niveau „günstig“.",
+        "es": "Con este precio o menos el nivel es «bajo»."
+      },
+      "required": true,
+      "default": 0.12,
+      "min": -1,
+      "max": 10
+    },
+    {
+      "key": "expensive_threshold",
+      "type": "number",
+      "label": {
+        "en": "Expensive price from (EUR/kWh)",
+        "fr": "Prix élevé à partir de (EUR/kWh)",
+        "de": "Teuer ab (EUR/kWh)",
+        "es": "Precio alto desde (EUR/kWh)"
+      },
+      "description": {
+        "en": "At or above this price the level is \"high\".",
+        "fr": "À ce prix ou au-dessus, le niveau est « élevé ».",
+        "de": "Bei diesem Preis oder darüber ist das Niveau „teuer“.",
+        "es": "Con este precio o más el nivel es «alto»."
+      },
+      "required": true,
+      "default": 0.2,
+      "min": -1,
+      "max": 10
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often prices are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des prix, en secondes (une minute minimum).",
+        "de": "Wie oft die Preise gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de precios, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,95 +191,329 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_omie",
+      "label": {
+        "en": "Test the OMIE connection",
+        "fr": "Tester la connexion à OMIE",
+        "de": "OMIE-Verbindung testen",
+        "es": "Probar la conexión con OMIE"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "price_level_changed",
+      "label": {
+        "en": "Price level changed",
+        "fr": "Niveau de prix changé",
+        "de": "Preisniveau geändert",
+        "es": "Nivel de precio cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The tariff price moved to another level (cheap, normal, expensive).",
+        "fr": "Le prix du tarif est passé à un autre niveau (bas, normal, élevé).",
+        "de": "Der Tarifpreis hat das Niveau gewechselt (günstig, normal, teuer).",
+        "es": "El precio de la tarifa cambió de nivel (bajo, normal, alto)."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
+          "key": "level",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neues Niveau",
+            "es": "Nuevo nivel"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "low",
+              "label": {
+                "en": "Cheap",
+                "fr": "Bas",
+                "de": "Günstig",
+                "es": "Bajo"
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "en": "Normal",
+                "fr": "Normal",
+                "de": "Normal",
+                "es": "Normal"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "Expensive",
+                "fr": "Élevé",
+                "de": "Teuer",
+                "es": "Alto"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "level",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neues Niveau",
+            "es": "Nuevo nivel"
+          }
+        },
+        {
+          "key": "previous_level",
+          "type": "string",
+          "label": {
+            "en": "Previous level",
+            "fr": "Niveau précédent",
+            "de": "Voriges Niveau",
+            "es": "Nivel anterior"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price (EUR/kWh)",
+            "fr": "Prix (EUR/kWh)",
+            "de": "Preis (EUR/kWh)",
+            "es": "Precio (EUR/kWh)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "prices_published",
+      "label": {
+        "en": "Tomorrow's prices published",
+        "fr": "Prix de demain publiés",
+        "de": "Preise für morgen veröffentlicht",
+        "es": "Precios de mañana publicados"
+      },
+      "description": {
+        "en": "OMIE published the prices of the next day.",
+        "fr": "OMIE a publié les prix du lendemain.",
+        "de": "OMIE hat die Preise des Folgetags veröffentlicht.",
+        "es": "OMIE publicó los precios del día siguiente."
+      },
+      "variables": [
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date",
+            "fr": "Date",
+            "de": "Datum",
+            "es": "Fecha"
+          }
+        },
+        {
+          "key": "min_price",
+          "type": "number",
+          "label": {
+            "en": "Lowest price (EUR/kWh)",
+            "fr": "Prix minimum (EUR/kWh)",
+            "de": "Niedrigster Preis (EUR/kWh)",
+            "es": "Precio mínimo (EUR/kWh)"
+          }
+        },
+        {
+          "key": "max_price",
+          "type": "number",
+          "label": {
+            "en": "Highest price (EUR/kWh)",
+            "fr": "Prix maximum (EUR/kWh)",
+            "de": "Höchster Preis (EUR/kWh)",
+            "es": "Precio máximo (EUR/kWh)"
+          }
+        },
+        {
+          "key": "average_price",
+          "type": "number",
+          "label": {
+            "en": "Average price (EUR/kWh)",
+            "fr": "Prix moyen (EUR/kWh)",
+            "de": "Durchschnittspreis (EUR/kWh)",
+            "es": "Precio medio (EUR/kWh)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_prices",
+      "label": {
+        "en": "Refresh the prices",
+        "fr": "Actualiser les prix",
+        "de": "Preise aktualisieren",
+        "es": "Actualizar los precios"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read OMIE again and update the tariff price now.",
+        "fr": "Relit OMIE et met à jour le prix du tarif maintenant.",
+        "de": "Liest OMIE neu und aktualisiert den Tarifpreis sofort.",
+        "es": "Vuelve a leer OMIE y actualiza el precio de la tarifa ahora."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "tariff_price",
+          "type": "number",
+          "label": {
+            "en": "Tariff price (EUR/kWh)",
+            "fr": "Prix du tarif (EUR/kWh)",
+            "de": "Tarifpreis (EUR/kWh)",
+            "es": "Precio de la tarifa (EUR/kWh)"
+          }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Price level",
+            "fr": "Niveau de prix",
+            "de": "Preisniveau",
+            "es": "Nivel de precio"
+          }
+        },
+        {
+          "key": "min_price",
+          "type": "number",
+          "label": {
+            "en": "Lowest today (EUR/kWh)",
+            "fr": "Minimum du jour (EUR/kWh)",
+            "de": "Tagestief (EUR/kWh)",
+            "es": "Mínimo de hoy (EUR/kWh)"
+          }
+        },
+        {
+          "key": "max_price",
+          "type": "number",
+          "label": {
+            "en": "Highest today (EUR/kWh)",
+            "fr": "Maximum du jour (EUR/kWh)",
+            "de": "Tageshoch (EUR/kWh)",
+            "es": "Máximo de hoy (EUR/kWh)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "find_cheapest_window",
+      "label": {
+        "en": "Find the cheapest window",
+        "fr": "Trouver la meilleure plage",
+        "de": "Günstigstes Zeitfenster finden",
+        "es": "Encontrar la franja más barata"
+      },
+      "description": {
+        "en": "Find when a run of hours costs the least, to start an appliance.",
+        "fr": "Trouve quand une durée coûte le moins, pour lancer un appareil.",
+        "de": "Findet den günstigsten Zeitraum, um ein Gerät zu starten.",
+        "es": "Encuentra cuándo un periodo cuesta menos, para arrancar un aparato."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "duration_hours",
+          "type": "number",
+          "label": {
+            "en": "Duration (hours)",
+            "fr": "Durée (heures)",
+            "de": "Dauer (Stunden)",
+            "es": "Duración (horas)"
+          },
+          "required": true,
+          "default": 2,
+          "min": 0.25,
+          "max": 12
+        },
+        {
+          "key": "within_hours",
+          "type": "number",
+          "label": {
+            "en": "Search within (hours)",
+            "fr": "Chercher dans les (heures)",
+            "de": "Suchen innerhalb von (Stunden)",
+            "es": "Buscar dentro de (horas)"
+          },
+          "required": false,
+          "default": 24,
+          "min": 1,
+          "max": 48
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "found",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Window found",
+            "fr": "Plage trouvée",
+            "de": "Zeitfenster gefunden",
+            "es": "Franja encontrada"
+          }
+        },
+        {
+          "key": "start",
+          "type": "string",
+          "label": {
+            "en": "Start (ISO date)",
+            "fr": "Début (date ISO)",
+            "de": "Beginn (ISO-Datum)",
+            "es": "Inicio (fecha ISO)"
+          }
+        },
+        {
+          "key": "starts_in_minutes",
+          "type": "number",
+          "label": {
+            "en": "Starts in (minutes)",
+            "fr": "Débute dans (minutes)",
+            "de": "Beginnt in (Minuten)",
+            "es": "Empieza en (minutos)"
+          }
+        },
+        {
+          "key": "average_price",
+          "type": "number",
+          "label": {
+            "en": "Average price (EUR/kWh)",
+            "fr": "Prix moyen (EUR/kWh)",
+            "de": "Durchschnittspreis (EUR/kWh)",
+            "es": "Precio medio (EUR/kWh)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "prices_overview",
+      "label": {
+        "en": "Electricity prices",
+        "fr": "Prix de l'électricité",
+        "de": "Strompreise",
+        "es": "Precios de la electricidad"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Current, lowest and highest price, curve and best hours.",
+        "fr": "Prix actuel, minimum et maximum, courbe et meilleures heures.",
+        "de": "Aktueller, niedrigster und höchster Preis, Kurve und beste Stunden.",
+        "es": "Precio actual, mínimo y máximo, curva y mejores horas."
+      },
+      "icon": "zap",
+      "action_timeout_seconds": 30
     }
-  ]
+  ],
+  "countries": ["PT"]
 }
