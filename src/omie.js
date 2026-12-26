@@ -14,33 +14,38 @@ const logger = createLogger({ name: 'omie' });
 export const OMIE_TIMEZONE = 'Europe/Madrid';
 const OMIE_URL = 'https://www.omie.es/pt/file-download?parents=marginalpdbcpt&filename=';
 
+// Intl formatters hold native memory the GC does not see: build them once and
+// reuse them rather than creating one at every call.
+const DAY_FORMAT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: OMIE_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+const OFFSET_FORMAT = new Intl.DateTimeFormat('en-US', {
+  timeZone: OMIE_TIMEZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric',
+});
+
 /**
  * The `YYYYMMDD` key of the OMIE day a given instant belongs to.
  * @param {number} ms
  */
 export function omieDayKey(ms) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: OMIE_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date(ms));
+  const parts = DAY_FORMAT.formatToParts(new Date(ms));
   const get = (type) => parts.find((part) => part.type === type).value;
   return `${get('year')}${get('month')}${get('day')}`;
 }
 
 // Offset of the OMIE time zone from UTC at an instant, in milliseconds.
 function zoneOffsetMs(ms) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: OMIE_TIMEZONE,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-  }).formatToParts(new Date(ms));
+  const parts = OFFSET_FORMAT.formatToParts(new Date(ms));
   const get = (type) => Number(parts.find((part) => part.type === type).value);
   const asUtc = Date.UTC(
     get('year'),

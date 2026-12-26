@@ -17,14 +17,16 @@ export function resetMarketCache() {
   lastTomorrowTry = 0;
 }
 
+// Intl formatters hold native memory the GC does not see: build it once and
+// reuse it rather than creating one at every call.
+const MADRID_HOUR = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Madrid',
+  hour: '2-digit',
+  hourCycle: 'h23',
+});
+
 function madridHour(ms) {
-  return Number(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/Madrid',
-      hour: '2-digit',
-      hourCycle: 'h23',
-    }).format(new Date(ms)),
-  );
+  return Number(MADRID_HOUR.format(new Date(ms)));
 }
 
 /**
